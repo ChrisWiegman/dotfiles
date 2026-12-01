@@ -5,6 +5,7 @@ brew "shellcheck"
 
 cask "claude-code"
 cask "ears"
+cask "google-gemini"
 
 mas "Okta Verify", id: 490179405
 
