@@ -2,6 +2,7 @@ brew "gh"
 brew "go"
 brew "node"
 brew "shellcheck"
+brew "vercel"
 
 cask "claude-code"
 cask "ears"
