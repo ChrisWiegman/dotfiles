@@ -2,11 +2,11 @@ brew "gh"
 brew "go"
 brew "node"
 brew "shellcheck"
-brew "vercel"
 
 cask "claude-code"
 cask "ears"
 cask "google-gemini"
+cask "vercel"
 
 mas "Okta Verify", id: 490179405
 
