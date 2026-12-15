@@ -1,28 +1,4 @@
 {
-    "[go]": {
-        "editor.codeActionsOnSave": {
-            "source.organizeImports": "explicit"
-        }
-    },
-    "[javascript]": {
-        "editor.codeActionsOnSave": {
-            "source.fixAll.eslint": "explicit"
-        },
-        "editor.defaultFormatter": "dbaeumer.vscode-eslint"
-    },
-    "[typescript]": {
-        "editor.codeActionsOnSave": {
-            "source.fixAll.eslint": "explicit",
-            "source.organizeImports": "explicit"
-        },
-        "editor.defaultFormatter": "dbaeumer.vscode-eslint"
-    },
-    "[typescriptreact]": {
-        "editor.codeActionsOnSave": {
-            "source.fixAll.eslint": "explicit"
-        },
-        "editor.defaultFormatter": "dbaeumer.vscode-eslint"
-    },
     "changie.autoCommitOnBatchRelease": true,
     "chat.agent.enabled": false,
     "chat.disableAIFeatures": true,
@@ -34,6 +10,7 @@
     ],
     "debug.console.fontFamily": "MonoLisaCode, 'SF Mono', Menlo, Monaco, monospace",
     "debug.console.fontSize": 13,
+    "diffEditor.hideUnchangedRegions.enabled": true,
     "diffEditor.ignoreTrimWhitespace": false,
     "editor.cursorBlinking": "smooth",
     "editor.cursorStyle": "block",
@@ -81,10 +58,14 @@
     "explorer.confirmDelete": false,
     "explorer.decorations.badges": false,
     "explorer.openEditors.visible": 1,
-    "files.autoSave": "onFocusChange",
+    "files.autoSave": "afterDelay",
+    "files.autoSaveDelay": 1000,
     "files.insertFinalNewline": true,
     "files.trimFinalNewlines": true,
     "files.trimTrailingWhitespace": true,
+    "files.watcherExclude": {
+        "**/.claude/worktrees/**": true
+    },
     "git-graph.dialog.addTag.pushToRemote": true,
     "git-graph.dialog.merge.noFastForward": false,
     "git-graph.repository.commits.fetchAvatars": true,
@@ -93,7 +74,7 @@
     "git-graph.repository.sign.tags": true,
     "git.addAICoAuthor": "off",
     "git.confirmSync": false,
-    "git.enableSmartCommit": true,
+    "git.enableSmartCommit": false,
     "githubPullRequests.createOnPublishBranch": "ask",
     "githubPullRequests.experimental.chat": false,
     "githubPullRequests.pullBranch": "prompt",
@@ -118,15 +99,32 @@
     "go.lintOnSave": "workspace",
     "go.lintTool": "golangci-lint-v2",
     "go.toolsManagement.autoUpdate": true,
+    "[go]": {
+        "editor.codeActionsOnSave": {
+            "source.organizeImports": "explicit"
+        }
+    },
+    "[javascript]": {
+        "editor.codeActionsOnSave": {
+            "source.fixAll.eslint": "explicit"
+        },
+        "editor.defaultFormatter": "dbaeumer.vscode-eslint"
+    },
     "js/ts.inlayHints.functionLikeReturnTypes.enabled": true,
     "js/ts.inlayHints.parameterNames.enabled": "all",
     "js/ts.inlayHints.parameterTypes.enabled": true,
     "js/ts.updateImportsOnFileMove.enabled": "always",
+    "[markdown]": {
+        "editor.wordWrap": "on"
+    },
     "markdownWordCount.minWordCount": 350,
     "remote.defaultExtensionsIfInstalledLocally": [
         "GitHub.vscode-pull-request-github"
     ],
-    "security.workspace.trust.untrustedFiles": "open",
+    "search.exclude": {
+        "**/.claude/worktrees": true
+    },
+    "security.workspace.trust.untrustedFiles": "prompt",
     "telemetry.feedback.enabled": false,
     "telemetry.telemetryLevel": "off",
     "terminal.integrated.confirmOnExit": "never",
@@ -134,7 +132,20 @@
     "terminal.integrated.fontSize": 13,
     "terminal.integrated.lineHeight": 1.4,
     "terminal.integrated.scrollback": 10000,
-    "update.mode": "none",
+    "[typescript]": {
+        "editor.codeActionsOnSave": {
+            "source.fixAll.eslint": "explicit",
+            "source.organizeImports": "explicit"
+        },
+        "editor.defaultFormatter": "dbaeumer.vscode-eslint"
+    },
+    "[typescriptreact]": {
+        "editor.codeActionsOnSave": {
+            "source.fixAll.eslint": "explicit"
+        },
+        "editor.defaultFormatter": "dbaeumer.vscode-eslint"
+    },
+    "update.mode": "manual",
     "update.showReleaseNotes": false,
     "window.closeWhenEmpty": true,
     "window.newWindowDimensions": "inherit",
