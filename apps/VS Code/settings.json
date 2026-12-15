@@ -117,6 +117,9 @@
     "[markdown]": {
         "editor.wordWrap": "on"
     },
+    "markdown.preview.fontFamily": "MonoLisaCode, 'SF Mono', Menlo, Monaco, monospace",
+    "markdown.preview.fontSize": 15,
+    "markdown.preview.lineHeight": 2,
     "markdownWordCount.minWordCount": 350,
     "remote.defaultExtensionsIfInstalledLocally": [
         "GitHub.vscode-pull-request-github"
