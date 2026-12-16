@@ -5,6 +5,8 @@ brew "shellcheck"
 
 cask "claude-code"
 cask "google-gemini"
+cask "maccy"
+cask "moom"
 cask "vercel"
 
 mas "Okta Verify", id: 490179405
