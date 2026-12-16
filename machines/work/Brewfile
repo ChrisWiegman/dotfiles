@@ -5,8 +5,6 @@ brew "go"
 brew "node"
 brew "shellcheck"
 
-cask "claude-code"
-cask "google-gemini"
 cask "maccy"
 cask "moom"
 cask "stuible/tap/disbar", trusted: true
