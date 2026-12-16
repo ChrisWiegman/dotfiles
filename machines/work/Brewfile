@@ -1,3 +1,5 @@
+tap "stuible/tap", trusted: true
+
 brew "gh"
 brew "go"
 brew "node"
@@ -7,6 +9,7 @@ cask "claude-code"
 cask "google-gemini"
 cask "maccy"
 cask "moom"
+cask "stuible/tap/disbar", trusted: true
 cask "vercel"
 
 mas "Okta Verify", id: 490179405
