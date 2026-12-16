@@ -4,7 +4,6 @@ brew "node"
 brew "shellcheck"
 
 cask "claude-code"
-cask "ears"
 cask "google-gemini"
 cask "vercel"
 

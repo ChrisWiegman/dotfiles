@@ -10,8 +10,12 @@ cask "chriswiegman/backup-github/backup-github"
 cask "focusrite-control-2"
 cask "signal"
 
+mas "Keynote", id: 361285480
+mas "Numbers", id: 361304891
+mas "Pages", id: 361309726
 mas "Parachute Backup", id: 6748614170
 mas "Unread", id: 1363637349
+mas "Wipr", id: 1662217862
 
 vscode "chriswiegman.cw-changie"
 vscode "chriswiegman.cw-markdown-word-count"
