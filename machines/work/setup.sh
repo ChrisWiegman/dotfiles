@@ -4,6 +4,7 @@ set -e
 trap 'echo "work/setup.sh failed at line $LINENO" >&2' ERR
 
 SHAREDPATH="$1"
+MACHINEPATH="$2"
 
 . "$SHAREDPATH/scripts/lib.sh"
 
@@ -33,4 +34,4 @@ else
 fi
 
 sh "$SHAREDPATH/scripts/vscode.sh" "$(dirname "$SHAREDPATH")"
-sh "$SHAREDPATH/scripts/terminal.sh" "$(dirname "$SHAREDPATH")"
+sh "$SHAREDPATH/scripts/terminal.sh" "$(dirname "$SHAREDPATH")" "$MACHINEPATH"

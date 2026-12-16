@@ -6,9 +6,11 @@ trap 'echo "terminal.sh failed at line $LINENO" >&2' ERR
 # Sets up the Terminal.app theme stored in the repo's `apps/` folder. This is
 # opt-in: call it from a machine's setup.sh only on computers that use
 # Terminal.app, e.g.
-#   sh "$SHAREDPATH/scripts/terminal.sh" "$(dirname "$SHAREDPATH")"
+#   sh "$SHAREDPATH/scripts/terminal.sh" "$(dirname "$SHAREDPATH")" "$MACHINEPATH"
 # $1 = path to the dotfiles root (parent of `shared`).
+# $2 = path to the machine's folder, which decides the profile's font.
 DOTFILES_ROOT="$1"
+MACHINEPATH="$2"
 APPS_DIR="$DOTFILES_ROOT/apps"
 
 . "$DOTFILES_ROOT/shared/scripts/lib.sh"
@@ -19,13 +21,6 @@ echo "Setting up Terminal.app theme"
 TERMINAL_PROFILE="Kana Dark"
 TERMINAL_FILE="$APPS_DIR/Terminal/$TERMINAL_PROFILE.terminal"
 if [ -f "$TERMINAL_FILE" ]; then
-    # The profile uses MonoLisa. Terminal resolves the font when the profile is
-    # imported, so importing it before macOS has loaded the font leaves the
-    # profile on a fallback font. Wait for a run where the font is available.
-    if ! monolisa_available; then
-        warn "Skipped the Terminal theme: macOS hasn't loaded the MonoLisa font yet. Log out and back in, then re-run setup."
-        exit 0
-    fi
     if ! /usr/libexec/PlistBuddy -c "Print :'Window Settings':'$TERMINAL_PROFILE'" \
         "$HOME/Library/Preferences/com.apple.Terminal.plist" >/dev/null 2>&1; then
         echo "  importing Terminal profile '$TERMINAL_PROFILE'"
@@ -50,6 +45,28 @@ if [ -f "$TERMINAL_FILE" ]; then
             echo "  turned on Option as Meta key (restart Terminal to use it)"
         else
             warn "Couldn't turn on Option as Meta key for the '$TERMINAL_PROFILE' Terminal profile yet. Re-run setup to try again."
+        fi
+    fi
+
+    # The profile in the repo uses SF Mono, which Terminal ships with. A machine
+    # licensed for MonoLisa switches it to MonoLisa once macOS has loaded the
+    # font; any other machine is set back to SF Mono, in case its profile was
+    # imported while setup still installed MonoLisa everywhere.
+    if uses_monolisa "$MACHINEPATH"; then
+        TERMINAL_FONT="MonoLisaCode-Regular"
+    else
+        TERMINAL_FONT="SFMonoTerminal-Regular"
+    fi
+    if [ "$TERMINAL_FONT" = "MonoLisaCode-Regular" ] && ! monolisa_available; then
+        warn "The Terminal theme is on SF Mono for now: macOS hasn't loaded the MonoLisa font yet. Log out and back in, then re-run setup."
+    else
+        CURRENT_FONT="$(osascript -e "tell application \"Terminal\" to get font name of settings set \"$TERMINAL_PROFILE\"" 2>/dev/null)" || CURRENT_FONT=""
+        if [ "$CURRENT_FONT" != "$TERMINAL_FONT" ]; then
+            if osascript -e "tell application \"Terminal\" to set font name of settings set \"$TERMINAL_PROFILE\" to \"$TERMINAL_FONT\"" >/dev/null 2>&1; then
+                echo "  set the '$TERMINAL_PROFILE' Terminal profile's font to $TERMINAL_FONT"
+            else
+                warn "Couldn't set the '$TERMINAL_PROFILE' Terminal profile's font to $TERMINAL_FONT. Re-run setup to try again."
+            fi
         fi
     fi
 

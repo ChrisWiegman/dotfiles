@@ -11,6 +11,12 @@ warn() {
     fi
 }
 
+# Succeed if the machine at path $1 is licensed for MonoLisa, which it marks
+# with a MonoLisa file in its folder (machines/<m>/MonoLisa).
+uses_monolisa() {
+    [ -f "$1/MonoLisa" ]
+}
+
 # Succeed if apps can use the MonoLisa font right now. This asks macOS for the
 # font families it has loaded, so a font file copied into ~/Library/Fonts that
 # macOS hasn't registered yet doesn't count.

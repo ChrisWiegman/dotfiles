@@ -41,25 +41,30 @@ Swap `joy` for the machine you're setting up (`joy`, `mac`, or `work`).
 machine's App Store apps. Setup can't check this, and any App Store app it can't
 install is listed at the end of the run instead.
 
-The MonoLisa font (used by VS Code and the Terminal theme) can only be
-installed from its thumb drive, so it isn't in this repo. To have setup install
-it, put a copy of this repo on the drive next to the font zip and run setup from
-there (`sh /Volumes/<drive>/dotfiles/setup.sh joy`):
+The MonoLisa font is licensed only for `mac`, which marks that with a
+`machines/mac/MonoLisa` file. There, VS Code and the Terminal theme use it.
+Every other machine uses SF Mono in Terminal and VS Code's fallback fonts, and
+setup removes any MonoLisa files an earlier run installed (log out and back in
+afterwards so open apps let go of it).
+
+MonoLisa can only be installed from its thumb drive, so it isn't in this repo.
+To have setup install it on `mac`, put a copy of this repo on the drive next to
+the font zip and run setup from there (`sh /Volumes/<drive>/dotfiles/setup.sh mac`):
 
 ```text
 <drive>/MonoLisaCode.zip
 <drive>/dotfiles/
 ```
 
-Setup needs the font, so it checks for it before doing anything else. If
-MonoLisa isn't installed, it looks for `MonoLisa*.zip` in the folder that holds
-the copy you ran it from, copies its `.ttf` files into `~/Library/Fonts`, and
-registers them with the current login session so Terminal and other open apps
-can use the font right away, without a restart. If there's no zip, setup stops
-and explains what to do. Once the font is in place, the drive isn't needed for
-the rest of the run. If macOS still hasn't loaded the font, setup skips the
-Terminal theme (so the profile doesn't get stuck on a fallback font) and asks
-you to log out and back in and run setup again.
+On `mac`, setup needs the font, so it checks for it before doing anything else.
+If MonoLisa isn't installed, it looks for `MonoLisa*.zip` in the folder that
+holds the copy you ran it from, copies its `.ttf` files into `~/Library/Fonts`,
+and registers them with the current login session so Terminal and other open
+apps can use the font right away, without a restart. If there's no zip, setup
+stops and explains what to do. Once the font is in place, the drive isn't
+needed for the rest of the run. If macOS still hasn't loaded the font, setup
+leaves the Terminal theme on SF Mono and asks you to log out and back in and
+run setup again.
 
 The script will install the Xcode Command Line Tools, clone this repo to
 `~/.dotfiles`, and re-exec from there. Once it finishes you can delete the
@@ -111,7 +116,7 @@ including untracked files.
 
 For the selected machine, `setup.sh`:
 
-1. Installs the MonoLisa font from the zip beside the repo copy you ran it from and loads it for open apps (see above), or stops if the font is missing and there's no zip.
+1. On `mac`, installs the MonoLisa font from the zip beside the repo copy you ran it from and loads it for open apps (see above), or stops if the font is missing and there's no zip.
 2. Checks that Terminal has the required macOS permissions (Full Disk Access and App Management), opening the right Settings panes and stopping if any are missing.
 3. Installs the Xcode Command Line Tools and sets `zsh` as the default shell.
 4. Clones this repo to `~/.dotfiles` (and re-execs from there) if it isn't already. It fetches over HTTPS and pushes over SSH, so updates work before a GitHub SSH key exists.
@@ -119,7 +124,8 @@ For the selected machine, `setup.sh`:
 6. Installs everything in `shared/Brewfile` (tools every machine gets), then the machine's own `Brewfile`, via Homebrew. A machine's `Brewfile` also lists its VS Code extensions (`vscode "…"` lines). Add or remove extensions there: one uninstalled only in VS Code is reinstalled the next time `rup` runs.
 7. Enables Touch ID for `sudo` and turns on the firewall and its stealth mode. It warns if FileVault, Gatekeeper, System Integrity Protection, the screen-lock password, or automatic updates are off.
 8. Symlinks the shared and machine-specific config files (ssh, tmux, git, zsh, etc.). SSH uses one shared config; machine-specific settings go in `machines/<machine>/configs/.ssh/config.d/*.conf`. GitHub's SSH host keys are pinned in `shared/configs/.ssh/known_hosts.d/github.com`, so a fresh machine never has to trust the key it sees on first connect; if GitHub rotates its keys, refresh that file from https://api.github.com/meta. On `joy` and `mac` it also writes `~/.config/git/allowed_signers` from the machine's key, so `git log --show-signature` can verify local commits. On `work`, commit signing comes from 1Password, which saves its config to `~/.gitconfig.local`. 1Password itself is installed by Iru (work's device management), not Homebrew, and setup warns if it isn't there yet. Setup can't do that step for you, so until the file exists it's listed under **Needs your attention**.
-9. Runs the machine's own `setup.sh`, if it has one (e.g. VS Code settings and the Terminal theme).
+   On any machine but `mac`, it then removes MonoLisa font files left by an earlier run.
+9. Runs the machine's own `setup.sh`, if it has one (e.g. VS Code settings and the Terminal theme, set to MonoLisa on `mac` and SF Mono elsewhere).
 10. Clones any repos listed in the machine's `Repos` file into `~/Code`, over SSH if a key is set up and otherwise over HTTPS.
 
 Problems that shouldn't stop a rebuild (a Brewfile entry that fails to install,

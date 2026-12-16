@@ -6,11 +6,16 @@ trap 'echo "shared/setup.sh failed at line $LINENO" >&2' ERR
 SHAREDPATH="$1"
 MACHINEPATH="$2"
 
-# Install MonoLisa from the zip beside this repo copy (its thumb drive) before
-# anything else, and stop if it can't be: VS Code and Terminal need it, and
-# finding out at the end of a long run would waste it.
-if ! sh "$SHAREDPATH/scripts/fonts.sh"; then
-    exit 1
+. "$SHAREDPATH/scripts/lib.sh"
+
+# On a machine licensed for MonoLisa (it has a MonoLisa marker file), install
+# the font from the zip beside this repo copy (its thumb drive) before anything
+# else, and stop if it can't be: finding out at the end of a long run would
+# waste it. Other machines have it removed later in the run.
+if uses_monolisa "$MACHINEPATH"; then
+    if ! sh "$SHAREDPATH/scripts/fonts.sh" install; then
+        exit 1
+    fi
 fi
 
 # Check macOS privacy permissions before anything else. If something is missing,
@@ -63,8 +68,6 @@ if [ "$SHAREDPATH" != "$DOTFILES_DIR/shared" ]; then
     exec sh "$DOTFILES_DIR/setup.sh" "$MACHINE_NAME"
 fi
 
-. "$SHAREDPATH/scripts/lib.sh"
-
 # Collect non-fatal problems from every step for the summary at the end.
 DOTFILES_WARNINGS="$(mktemp)"
 export DOTFILES_WARNINGS
@@ -89,6 +92,12 @@ sh "$SHAREDPATH/scripts/touchid.sh"
 sh "$SHAREDPATH/scripts/security.sh"
 
 sh "$SHAREDPATH/scripts/configs.sh" "$SHAREDPATH" "$MACHINEPATH"
+
+# MonoLisa's license covers only the machines with a MonoLisa marker file, so
+# take it off any other machine an earlier setup installed it on.
+if ! uses_monolisa "$MACHINEPATH"; then
+    sh "$SHAREDPATH/scripts/fonts.sh" remove
+fi
 
 # Run the local config if its available
 # (App configs like VS Code and Terminal.app are opt-in per machine — call

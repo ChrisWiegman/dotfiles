@@ -3,17 +3,26 @@
 set -e
 trap 'echo "fonts.sh failed at line $LINENO" >&2' ERR
 
-# Make sure MonoLisa is installed. VS Code and the Terminal profile need it, so
-# setup runs this first and stops if it fails. Its license only allows
-# installing it from its thumb drive, so it never lives in this repo. Instead,
-# keep MonoLisaCode.zip at the drive's root next to the dotfiles folder and run
-# setup from the drive:
+# Install or remove the MonoLisa font. Its license covers only the machines
+# with a MonoLisa marker file (see uses_monolisa in lib.sh).
+#
+# `fonts.sh install`: make sure MonoLisa is installed. VS Code and the Terminal
+# profile use it, so setup runs this first on a licensed machine and stops if
+# it fails. Its license only allows installing it from its thumb drive, so it
+# never lives in this repo. Instead, keep MonoLisaCode.zip at the drive's root
+# next to the dotfiles folder and run setup from the drive:
 #
 #   <drive>/MonoLisaCode.zip
 #   <drive>/dotfiles/setup.sh
 #
 # We look for the zip in the folder holding the repo copy this script runs
 # from. Exit status: 0 = installed, continue; 1 = missing, stop setup.
+#
+# `fonts.sh remove`: delete any MonoLisa font files an earlier setup installed,
+# on a machine that isn't licensed for it. Safe to re-run: with nothing to
+# remove it does nothing.
+
+MODE="$1"
 
 REPO_ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 SEARCH_DIR="$(dirname "$REPO_ROOT")"
@@ -73,6 +82,46 @@ missing() {
     echo >&2 "  Or open each .ttf file and click Install Font, then run setup again."
     exit 1
 }
+
+# Unregister and delete every MonoLisa font file. Apps that already loaded the
+# font keep it until they quit, so ask for a log out once something is removed.
+remove_fonts() {
+    removed=0
+    for f in "$FONT_DIR"/MonoLisa* /Library/Fonts/MonoLisa*; do
+        [ -f "$f" ] || continue
+        osascript -l JavaScript -e 'ObjC.import("CoreText");
+            function run(argv) {
+                $.CTFontManagerUnregisterFontsForURL($.NSURL.fileURLWithPath(argv[0]),
+                    $.kCTFontManagerScopeSession, null);
+            }' "$f" >/dev/null 2>&1 || true
+        case "$f" in
+        /Library/*) sudo rm -f "$f" || {
+            warn "Couldn't remove $f. Delete it by hand."
+            continue
+        } ;;
+        *) rm -f "$f" ;;
+        esac
+        echo "  removed $(basename "$f")"
+        removed=1
+    done
+    if [ "$removed" -eq 1 ]; then
+        warn "Removed the MonoLisa font, which this machine isn't licensed for. Log out and back in so open apps stop using it."
+    else
+        echo "  MonoLisa: not installed"
+    fi
+}
+
+case "$MODE" in
+install) ;;
+remove)
+    remove_fonts
+    exit 0
+    ;;
+*)
+    echo >&2 "usage: fonts.sh install|remove"
+    exit 1
+    ;;
+esac
 
 if monolisa_available; then
     echo "  MonoLisa: installed"
