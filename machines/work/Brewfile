@@ -5,9 +5,6 @@ brew "go"
 brew "node"
 brew "shellcheck"
 
-cask "maccy"
-cask "moom"
-cask "stuible/tap/disbar", trusted: true
 cask "vercel"
 
 mas "Okta Verify", id: 490179405
