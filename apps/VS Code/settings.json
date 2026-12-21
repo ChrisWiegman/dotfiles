@@ -74,7 +74,7 @@
     "git-graph.repository.sign.tags": true,
     "git.addAICoAuthor": "off",
     "git.confirmSync": false,
-    "git.enableSmartCommit": false,
+    "git.enableSmartCommit": true,
     "githubPullRequests.createOnPublishBranch": "ask",
     "githubPullRequests.experimental.chat": false,
     "githubPullRequests.pullBranch": "prompt",
