@@ -1,5 +1,3 @@
-tap "stuible/tap", trusted: true
-
 brew "gh"
 brew "go"
 brew "node"
