@@ -109,6 +109,10 @@ how I reset or update a machine.
 App Store apps and Homebrew packages (including Go and Node), and installs anything added
 to the shared or machine `Brewfile` since setup last ran.
 
+Repo updates never stop to ask for a login. A repo that needs one shows an
+error instead, and if the GitHub CLI is signed out, `rup` says to run
+`gh auth login`.
+
 `flo` ("find left overs") lists the repos in `~/Code` with uncommitted work,
 including untracked files.
 

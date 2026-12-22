@@ -203,6 +203,21 @@ update_repos() {
     return 0
   }
 
+  # The background fetches below share this terminal, so nothing in them may
+  # prompt: a dozen git processes waiting on one keyboard each steal keystrokes
+  # (e.g. when gh is signed out and git falls back to asking for a username).
+  # Fail instead: no terminal or askpass prompts, and SSH only via keys/agent.
+  # An empty GIT_ASKPASS also overrides core.askPass and SSH_ASKPASS.
+  # local -x: exported to the fetches, gone once this function returns.
+  local -x GIT_TERMINAL_PROMPT=0 GIT_ASKPASS= SSH_ASKPASS= GCM_INTERACTIVE=never
+  local -x GIT_SSH_COMMAND="ssh -o BatchMode=yes"
+
+  # Say once why GitHub repos will fail, rather than only "error" for each.
+  if git config --get-all credential.https://github.com.helper 2>/dev/null | grep -q 'gh auth' &&
+    ! command gh auth token >/dev/null 2>&1; then
+    print -P -- "  %F{red}GitHub CLI isn't signed in. Run 'gh auth login'; GitHub repos will fail until then.%f"
+  fi
+
   local repo repodir pid
   local -i max_jobs="${UPDATE_REPOS_JOBS:-12}"
   local -a pids=()
@@ -242,7 +257,7 @@ update_repos() {
       fi
 
       print -P -- "  -> ${current_repo:t} -- $result"
-    ) &
+    ) </dev/null &
     pids+=($!)
 
     # Wait after each batch to keep network and process usage bounded.
