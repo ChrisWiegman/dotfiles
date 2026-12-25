@@ -1,8 +1,36 @@
 {
+    "[go]": {
+        "editor.codeActionsOnSave": {
+            "source.organizeImports": "explicit"
+        }
+    },
+    "[javascript]": {
+        "editor.codeActionsOnSave": {
+            "source.fixAll.eslint": "explicit"
+        },
+        "editor.defaultFormatter": "dbaeumer.vscode-eslint"
+    },
+    "[markdown]": {
+        "editor.wordWrap": "on"
+    },
+    "[typescript]": {
+        "editor.codeActionsOnSave": {
+            "source.fixAll.eslint": "explicit",
+            "source.organizeImports": "explicit"
+        },
+        "editor.defaultFormatter": "dbaeumer.vscode-eslint"
+    },
+    "[typescriptreact]": {
+        "editor.codeActionsOnSave": {
+            "source.fixAll.eslint": "explicit"
+        },
+        "editor.defaultFormatter": "dbaeumer.vscode-eslint"
+    },
     "changie.autoCommitOnBatchRelease": true,
     "chat.agent.enabled": false,
     "chat.disableAIFeatures": true,
     "claudeCode.hideOnboarding": true,
+    "claudeCode.newLook": true,
     "claudeCode.preferredLocation": "panel",
     "claudeCode.useCtrlEnterToSend": true,
     "cSpell.ignoreWords": [
@@ -99,24 +127,10 @@
     "go.lintOnSave": "workspace",
     "go.lintTool": "golangci-lint-v2",
     "go.toolsManagement.autoUpdate": true,
-    "[go]": {
-        "editor.codeActionsOnSave": {
-            "source.organizeImports": "explicit"
-        }
-    },
-    "[javascript]": {
-        "editor.codeActionsOnSave": {
-            "source.fixAll.eslint": "explicit"
-        },
-        "editor.defaultFormatter": "dbaeumer.vscode-eslint"
-    },
     "js/ts.inlayHints.functionLikeReturnTypes.enabled": true,
     "js/ts.inlayHints.parameterNames.enabled": "all",
     "js/ts.inlayHints.parameterTypes.enabled": true,
     "js/ts.updateImportsOnFileMove.enabled": "always",
-    "[markdown]": {
-        "editor.wordWrap": "on"
-    },
     "markdown.preview.fontFamily": "MonoLisaCode, 'SF Mono', Menlo, Monaco, monospace",
     "markdown.preview.fontSize": 15,
     "markdown.preview.lineHeight": 2,
@@ -135,19 +149,6 @@
     "terminal.integrated.fontSize": 13,
     "terminal.integrated.lineHeight": 1.4,
     "terminal.integrated.scrollback": 10000,
-    "[typescript]": {
-        "editor.codeActionsOnSave": {
-            "source.fixAll.eslint": "explicit",
-            "source.organizeImports": "explicit"
-        },
-        "editor.defaultFormatter": "dbaeumer.vscode-eslint"
-    },
-    "[typescriptreact]": {
-        "editor.codeActionsOnSave": {
-            "source.fixAll.eslint": "explicit"
-        },
-        "editor.defaultFormatter": "dbaeumer.vscode-eslint"
-    },
     "update.mode": "manual",
     "update.showReleaseNotes": false,
     "window.closeWhenEmpty": true,
