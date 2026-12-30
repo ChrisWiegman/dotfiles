@@ -302,6 +302,68 @@ flo() {
   ((found)) || echo "No uncommitted work in ${code_dir/#$HOME/~}."
 }
 
+# ---- gms: Git Multi Status ----
+# One line per repo in the current directory: uncommitted files, commits not
+# on any remote (every local branch), commits to pull, and unreleased changie
+# entries. From inside a repo, reports on that repo and its siblings instead.
+# Never fetches, so "to pull" is as of the last fetch.
+gms() {
+  local dir="$PWD" top repo branch cfg changes_dir unreleased_dir
+  local red="${(%):-%F{red\}}" yellow="${(%):-%F{yellow\}}" green="${(%):-%F{green\}}"
+  local blue="${(%):-%F{blue\}}" magenta="${(%):-%F{magenta\}}" off="${(%):-%f}"
+  local -a gitdirs files parts branches
+  local -i count width=0
+
+  gitdirs=("$dir"/*/.git(N))
+  if ((!${#gitdirs})) && top="$(git rev-parse --show-toplevel 2>/dev/null)"; then
+    dir="${top:h}"
+    gitdirs=("$dir"/*/.git(N) "$top"/.git(N))
+    gitdirs=(${(u)gitdirs}) # the repo itself is only new here if it's hidden
+  fi
+  ((${#gitdirs})) || {
+    echo "No git repositories in ${dir/#$HOME/~}."
+    return 0
+  }
+
+  for repo in "${gitdirs[@]:h:t}"; do
+    ((${#repo} > width)) && width=${#repo}
+  done
+
+  for repo in "${gitdirs[@]:h}"; do
+    parts=()
+
+    if ! files=("${(@f)$(git -C "$repo" status --porcelain 2>/dev/null)}"); then
+      print -r -- "${(r:width:)${repo:t}}  ${red}can't read status${off}"
+      continue
+    fi
+    files=(${files:#}) # drop the empty element a clean repo leaves
+    ((${#files})) && parts+=("${yellow}${#files} uncommitted${off}")
+
+    if [[ -z "$(git -C "$repo" remote)" ]]; then
+      parts+=("${red}no remote${off}")
+    else
+      branches=("${(@f)$(git -C "$repo" for-each-ref --format='%(refname)' refs/heads)}")
+      for branch in ${branches:#}; do
+        count=$(git -C "$repo" rev-list --count "$branch" --not --remotes)
+        ((count)) && parts+=("${red}$count to push (${branch#refs/heads/})${off}")
+      done
+      count=$(git -C "$repo" rev-list --count 'HEAD..@{u}' 2>/dev/null)
+      ((count)) && parts+=("${blue}$count to pull${off}")
+    fi
+
+    for cfg in "$repo"/.changie.{yaml,yml}(N); do
+      changes_dir="$(sed -n "s/^changesDir:[[:space:]]*//p" "$cfg" | tr -d "\"'\r")"
+      unreleased_dir="$(sed -n "s/^unreleasedDir:[[:space:]]*//p" "$cfg" | tr -d "\"'\r")"
+      files=("$repo/${changes_dir:-.changes}/${unreleased_dir:-unreleased}"/*.(yaml|yml)(N))
+      ((${#files})) && parts+=("${magenta}${#files} unreleased${off}")
+      break
+    done
+
+    ((${#parts})) || parts=("${green}clean${off}")
+    print -r -- "${(r:width:)${repo:t}}  ${(j:, :)parts}"
+  done
+}
+
 # ---- Update dotfiles ----
 update_dotfiles() {
   echo "Updating dotfiles"

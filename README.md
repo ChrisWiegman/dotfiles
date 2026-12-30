@@ -116,6 +116,11 @@ error instead, and if the GitHub CLI is signed out, `rup` says to run
 `flo` ("find left overs") lists the repos in `~/Code` with uncommitted work,
 including untracked files.
 
+`gms` ("git multi status") shows one line for each repo in the current directory:
+uncommitted files, commits to push on any local branch, commits to pull, and
+unreleased [changie](https://changie.dev) entries. Inside a repo, it covers that
+repo and its siblings. It doesn't fetch, so "to pull" is as of the last fetch.
+
 ## What setup does
 
 For the selected machine, `setup.sh`:
