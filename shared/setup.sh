@@ -139,6 +139,13 @@ if [ -f "$MACHINEPATH/Repos" ]; then
     done <"$MACHINEPATH/Repos"
 fi
 
+# Harper's dictionary lives in a private repo on machines that list it in Repos,
+# so link it once that's cloned. Elsewhere Harper keeps its own local file.
+HARPER_DICT="$HOME/Code/harper-dictionary/dictionary.txt"
+if [ -f "$HARPER_DICT" ]; then
+    link_config "$HARPER_DICT" "$HOME/Library/Application Support/harper-ls/dictionary.txt"
+fi
+
 echo
 echo "✅ Setup complete for '$(basename "$MACHINEPATH")'."
 echo "   • Homebrew packages, casks, and App Store apps installed"
