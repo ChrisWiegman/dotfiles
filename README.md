@@ -117,9 +117,9 @@ error instead, and if the GitHub CLI is signed out, `rup` says to run
 including untracked files.
 
 `gms` ("git multi status") shows one line for each repo in the current directory:
-uncommitted files, commits to push on any local branch, commits to pull, and
-unreleased [changie](https://changie.dev) entries. Inside a repo, it covers that
-repo and its siblings. It doesn't fetch, so "to pull" is as of the last fetch.
+uncommitted files, commits to push and pull on the current branch, and unreleased
+[changie](https://changie.dev) entries. Unpushed commits on other local branches
+are listed separately. Inside a repo, it covers that repo and its siblings. It doesn't fetch, so "to pull" is as of the last fetch.
 
 ## What setup does
 

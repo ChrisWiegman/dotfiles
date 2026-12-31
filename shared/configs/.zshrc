@@ -303,15 +303,17 @@ flo() {
 }
 
 # ---- gms: Git Multi Status ----
-# One line per repo in the current directory: uncommitted files, commits not
-# on any remote (every local branch), commits to pull, and unreleased changie
-# entries. From inside a repo, reports on that repo and its siblings instead.
+# One line per repo in the current directory: uncommitted files, commits to push
+# and pull on the current branch (as `git status` counts them), and unreleased
+# changie entries. Commits on other local branches that aren't on any remote are
+# listed separately, so forgotten work shows without looking like the current
+# branch's. From inside a repo, reports on that repo and its siblings instead.
 # Never fetches, so "to pull" is as of the last fetch.
 gms() {
-  local dir="$PWD" top repo branch cfg changes_dir unreleased_dir
+  local dir="$PWD" top repo branch current cfg changes_dir unreleased_dir
   local red="${(%):-%F{red\}}" yellow="${(%):-%F{yellow\}}" green="${(%):-%F{green\}}"
   local blue="${(%):-%F{blue\}}" magenta="${(%):-%F{magenta\}}" off="${(%):-%f}"
-  local -a gitdirs files parts branches
+  local -a gitdirs files parts others branches
   local -i count width=0
 
   gitdirs=("$dir"/*/.git(N))
@@ -331,6 +333,7 @@ gms() {
 
   for repo in "${gitdirs[@]:h}"; do
     parts=()
+    others=()
 
     if ! files=("${(@f)$(git -C "$repo" status --porcelain 2>/dev/null)}"); then
       print -r -- "${(r:width:)${repo:t}}  ${red}can't read status${off}"
@@ -343,9 +346,15 @@ gms() {
       parts+=("${red}no remote${off}")
     else
       branches=("${(@f)$(git -C "$repo" for-each-ref --format='%(refname)' refs/heads)}")
+      current="$(git -C "$repo" symbolic-ref --quiet HEAD)" # empty if detached
+      # With no upstream, count what isn't on any remote.
+      count=$(git -C "$repo" rev-list --count '@{u}..HEAD' 2>/dev/null ||
+        git -C "$repo" rev-list --count HEAD --not --remotes 2>/dev/null)
+      ((count)) && parts+=("${red}$count to push${off}")
       for branch in ${branches:#}; do
+        [[ "$branch" == "$current" ]] && continue
         count=$(git -C "$repo" rev-list --count "$branch" --not --remotes)
-        ((count)) && parts+=("${red}$count to push (${branch#refs/heads/})${off}")
+        ((count)) && others+=("$count unpushed (${branch#refs/heads/})")
       done
       count=$(git -C "$repo" rev-list --count 'HEAD..@{u}' 2>/dev/null)
       ((count)) && parts+=("${blue}$count to pull${off}")
@@ -360,6 +369,7 @@ gms() {
     done
 
     ((${#parts})) || parts=("${green}clean${off}")
+    ((${#others})) && parts+=("${red}other branches: ${(j:, :)others}${off}")
     print -r -- "${(r:width:)${repo:t}}  ${(j:, :)parts}"
   done
 }
